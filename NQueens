@@ -1,0 +1,95 @@
+import java.util.ArrayList;
+import java.util.List;
+public class NQueens {
+    private int n;
+    private int[] board;
+    private List<int[]> solutions; 
+    public NQueens(int n) {
+        this.n = n;
+        this.board = new int[n];
+        for (int i = 0; i < n; i++) board[i] = -1;
+        this.solutions = new ArrayList<>();
+    }
+    private boolean isSafe(int row, int col) {
+        for (int r = 0; r < row; r++) {
+            int c = board[r];
+            if (c == col) return false; 
+            if (Math.abs(r - row) == Math.abs(c - col)) return false;
+        }
+        return true;
+    }
+    // Backtracking to place queens row by row properly
+    private boolean solveOne() {
+        return solveRow(0);
+    }
+    private boolean solveRow(int row) {
+        if (row == n) {
+            return true;
+        }
+        for (int col = 0; col < n; col++) {
+            if (isSafe(row, col)) {
+                board[row] = col;
+                if (solveRow(row + 1)) {
+                    return true;
+                }
+                board[row] = -1; // backtrack
+            }
+        }
+        return false;
+    }
+    private void solveAll(int row) {
+        if (row == n) {
+            solutions.add(board.clone());
+            return;
+        }
+        for (int col = 0; col < n; col++) {
+            if (isSafe(row, col)) {
+                board[row] = col;
+                solveAll(row + 1);
+                board[row] = -1;
+            }
+        }
+    }
+
+    public void printOneSolution() {
+        if (solveOne()) {
+            printBoard(board);
+        } else {
+            System.out.println("No solution for n = " + n);
+        }
+    }
+
+    public void printAllSolutions() {
+        board = new int[n];
+        for (int i = 0; i < n; i++) board[i] = -1;
+        solutions.clear();
+        solveAll(0);
+        if (solutions.isEmpty()) {
+            System.out.println("No solutions for n = " + n);
+            return;
+        }
+        int idx = 1;
+        for (int[] sol : solutions) {
+            System.out.println("Solution " + idx + ":");
+            printBoard(sol);
+            System.out.println();
+            idx++;
+        }
+    }
+    private void printBoard(int[] sol) {
+        for (int row = 0; row < n; row++) {
+            StringBuilder sb = new StringBuilder();
+            int queenCol = sol[row];
+            for (int col = 0; col < n; col++) {
+                sb.append(queenCol == col ? "Q " : ". ");
+            }
+            System.out.println(sb.toString().trim());
+        }
+    }
+    public static void main(String[] args) {
+        int n = 8; // change as desired
+        NQueens nq = new NQueens(n);
+        System.out.println("One solution for n = " + n + ":");
+        nq.printOneSolution();
+    }
+}
